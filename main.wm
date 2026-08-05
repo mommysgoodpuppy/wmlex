@@ -1,0 +1,7 @@
+from "./lexer.wm" import { lex };
+from js.global("Deno") import { readTextFileSync };
+
+let main = () => {
+  let source = readTextFileSync("./example.wm") :> Result.withDefault("");
+  print(lex(source))
+};

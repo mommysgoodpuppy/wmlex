@@ -1,0 +1,61 @@
+from "./character.wm" import {
+  classSpace, classLetter, classDigit, codeAt, classify
+};
+from "./token.wm" import { tokenIdent, tokenSymbol, tokenEof, token };
+
+type Mode = Default | Ident;
+
+let textLength = (text) => {
+  text :> .length :> Result.withDefault(0)
+};
+
+let rec reverseInto = match(input, output) => {
+  ([], Var(output)) => { output },
+  ([head, ..tail], Var(output)) => { reverseInto(tail, [head, ..output]) },
+};
+
+let reverse = (input) => {
+  reverseInto(input, [])
+};
+
+let lex = (source) => {
+  let length = textLength(source);
+
+  let rec loop = (index, mode, startIdx, acc) => {
+    if (index >= length) {
+      match(mode) {
+        Ident => {
+          reverse([token(tokenEof, index, index), token(tokenIdent, startIdx, index), ..acc])
+        },
+        Default => {
+          reverse([token(tokenEof, index, index), ..acc])
+        },
+      }
+    } else {
+      let class = classify(codeAt(source, index));
+
+      match(mode, class) {
+        (Default, classSpace) => {
+          loop(index + 1, Default, 0, acc)
+        },
+        (Default, classLetter) => {
+          loop(index + 1, Ident, index, acc)
+        },
+        (Default, _) => {
+          loop(index + 1, Default, 0, [token(tokenSymbol, index, index + 1), ..acc])
+        },
+        (Ident, classLetter) => {
+          loop(index + 1, Ident, startIdx, acc)
+        },
+        (Ident, classDigit) => {
+          loop(index + 1, Ident, startIdx, acc)
+        },
+        (Ident, _) => {
+          loop(index, Default, 0, [token(tokenIdent, startIdx, index), ..acc])
+        },
+      }
+    }
+  };
+
+  loop(0, Default, 0, [])
+};

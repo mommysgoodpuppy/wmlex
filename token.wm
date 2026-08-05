@@ -1,0 +1,13 @@
+record Token = {
+  typeTag: Number,
+  startIdx: Number,
+  endIdx: Number,
+};
+
+let tokenIdent = 0;
+let tokenSymbol = 1;
+let tokenEof = 2;
+
+let token = (typeTag, startIdx, endIdx) => {
+  .{ typeTag, startIdx, endIdx }
+};

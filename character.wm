@@ -1,0 +1,33 @@
+from js.global("String.prototype.charCodeAt") import unsafe {
+  call as charCodeAt: (String, Number) -> Number
+};
+
+let classSpace = 1;
+let classLetter = 2;
+let classDigit = 3;
+let classOther = 4;
+
+let asciiClasses =
+  "444444444" ++
+  "11111" ++
+  "444444444444444444" ++
+  "1" ++
+  "444444444444444" ++
+  "3333333333" ++
+  "4444444" ++
+  "22222222222222222222222222" ++
+  "444444" ++
+  "22222222222222222222222222" ++
+  "44444";
+
+let codeAt = (text, index) => {
+  charCodeAt(text, index)
+};
+
+let classify = (code) => {
+  if (code >= 0 && code < 128) {
+    charCodeAt(asciiClasses, code) - 48
+  } else {
+    classOther
+  }
+};

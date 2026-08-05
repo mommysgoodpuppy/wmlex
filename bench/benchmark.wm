@@ -1,0 +1,16 @@
+from "./lexer.wm" import { lex };
+
+let rec countTokens = match(tokens, count) => {
+  ([], Var(count)) => { count },
+  ([_token, ..rest], Var(count)) => { countTokens(rest, count + 1) },
+};
+
+let source = "alpha beta123 gamma delta9 " :> .repeat(10000) :> Result.withDefault("");
+
+let run = () => {
+  countTokens(lex(source), 0)
+};
+
+let main = () => {
+  print(run())
+};
