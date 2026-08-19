@@ -1,7 +1,7 @@
 from "./character.wm" import {
   classSpace, classLetter, classDigit, codeAt, classify
 };
-from "./token.wm" import { tokenIdent, tokenSymbol, tokenEof, token };
+from "./token.wm" import { TIdent, TSymbol, TEof, makeTok, Span };
 
 type Mode = Default | Ident;
 
@@ -9,29 +9,68 @@ let textLength = (text) => {
   text :> .length :> Result.withDefault(0)
 };
 
-let rec reverseInto = match(input, output) => {
-  ([], Var(output)) => { output },
-  ([head, ..tail], Var(output)) => { reverseInto(tail, [head, ..output]) },
-};
-
-let reverse = (input) => {
-  reverseInto(input, [])
+record Position = {
+  line: Number,
+  col: Number,
+  index: Number,
 };
 
 let lex = (source) => {
   let length = textLength(source);
 
-  let rec loop = (index, mode, startIdx, acc) => {
-    if (index >= length) {
-      match(mode) {
-        Ident => {
-          reverse([token(tokenEof, index, index), token(tokenIdent, startIdx, index), ..acc])
-        },
-        Default => {
-          reverse([token(tokenEof, index, index), ..acc])
-        },
-      }
+  let peek = (index) => {
+    //peek the index to get the character
+    let lenght = length;
+    if (index < 0 || index >= lenght) {
+      None
     } else {
+      Some(source 
+        :> .slice(index, index + 1) 
+        :> Result.withDefault("")
+      )
+    }
+  };
+
+    // advance position based on character
+  let advancePosition = (pos: Position, ch: String) => {
+    let index = pos.index + 1;
+    let line = if (ch == "\n") {
+      pos.line + 1
+    } else {
+      pos.line
+    };
+    let col = if (ch == "\n") {
+      1
+    } else {
+      pos.col + 1
+    };
+    .{ index, line, col }
+  };
+
+
+  let readCharToEnd = (startPosition: Position) => {
+    let p = peek(startPosition.index);
+    match (p) {
+      Some(ch) => {
+
+      },
+      None => {
+        let span = .{
+          line= startPosition.line,
+          col= startPosition.col,
+          start= startPosition.index,
+          end= startPosition.index,
+        };
+        //#TODO ERROR HERE
+        Panic("fuck ")
+      }
+    }
+  };
+
+
+  let rec loop = (index, mode, startIdx, acc) => {
+    if (!(index >= length)) {
+
       let class = classify(codeAt(source, index));
 
       match(mode, class) {
@@ -42,7 +81,7 @@ let lex = (source) => {
           loop(index + 1, Ident, index, acc)
         },
         (Default, _) => {
-          loop(index + 1, Default, 0, [token(tokenSymbol, index, index + 1), ..acc])
+          //loop(index + 1, Default, 0, [makeTok(TSymbol, index, index + 1), ..acc])
         },
         (Ident, classLetter) => {
           loop(index + 1, Ident, startIdx, acc)
@@ -51,7 +90,17 @@ let lex = (source) => {
           loop(index + 1, Ident, startIdx, acc)
         },
         (Ident, _) => {
-          loop(index, Default, 0, [token(tokenIdent, startIdx, index), ..acc])
+          //loop(index, Default, 0, [makeTok(TIdent, startIdx, index), ..acc])
+        },
+      }
+    } else {
+      //eof
+      match(mode) {
+        Ident => {
+          //List.reverse([makeTok(TEof, index, index), makeTok(TIdent, startIdx, index), ..acc])
+        },
+        Default => {
+          //List.reverse([makeTok(TEof, index, index), ..acc])
         },
       }
     }

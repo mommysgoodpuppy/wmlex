@@ -1,13 +1,26 @@
-record Token = {
-  typeTag: Number,
-  startIdx: Number,
-  endIdx: Number,
+type TypeTag =
+  | TIdent
+  | TSymbol
+  | TEof;
+
+record Span = {
+  line: Number,
+  col: Number,
+  start: Number,
+  end: Number,
 };
+
+record Token = {
+  typeTag: TypeTag,
+  span: Span,
+  mateIdx: Number,
+};
+
 
 let tokenIdent = 0;
 let tokenSymbol = 1;
 let tokenEof = 2;
 
-let token = (typeTag, startIdx, endIdx) => {
-  .{ typeTag, startIdx, endIdx }
+let makeTok = (typeTag, line, col, startIdx, endIdx, mateIdx) => {
+  .{ typeTag, span= .{line, col, start= startIdx, end= endIdx }, mateIdx }
 };

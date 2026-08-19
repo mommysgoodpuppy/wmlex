@@ -1,7 +1,44 @@
 from "./lexer.wm" import { lex };
+from "./token.wm" import { 
+  TIdent, TSymbol, TEof,
+  Token //STUPID BUG FORCED TO IMPORT
+};
 from js.global("Deno") import { readTextFileSync };
+
+let printTokenType = (tok) => {
+  match(tok.typeTag) {
+    TIdent => { "ident" },
+    TSymbol => { "symbol" },
+    TEof => { "eof" }
+  }
+};
+
+let getTokText = (t:Token, source) => {
+  source 
+    :> .slice(t.span.start, t.span.end)
+    :> Result.withDefault("")
+};
+
+let printToks = (list, sourceText) => {
+
+  let rec listPrinter = (l) => {
+    match(l) {
+      [] => { void },
+      [tok, ..rest] => {
+        printTokenType(tok) :> print;
+        // print token content
+        getTokText(tok, sourceText) :> print;
+        listPrinter(rest)
+      }
+    }
+  };
+  listPrinter(list)
+};
 
 let main = () => {
   let source = readTextFileSync("./example.wm") :> Result.withDefault("");
-  print(lex(source))
+
+  printToks(source:>lex, source);
+
+  print(source)
 };
